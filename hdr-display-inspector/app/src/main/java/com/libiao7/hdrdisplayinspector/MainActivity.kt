@@ -59,16 +59,15 @@ class MainActivity : Activity() {
         } else {
             hdr?.supportedHdrTypes ?: intArrayOf()
         }
-        val typeNames = hdrTypes.mapNotNull { type ->
+        val typeNames = hdrTypes.map { type ->
             when (type) {
                 Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION -> "Dolby Vision"
                 Display.HdrCapabilities.HDR_TYPE_HDR10 -> "HDR10"
                 Display.HdrCapabilities.HDR_TYPE_HDR10_PLUS -> "HDR10+"
                 Display.HdrCapabilities.HDR_TYPE_HLG -> "HLG"
-                Display.HdrCapabilities.HDR_TYPE_HLG_PLUS -> "HLG+"
                 else -> null
             }
-        }.distinct()
+        }.filterNotNull().distinct()
 
         val maxLum = hdr?.desiredMaxLuminance ?: -1f
         val maxAvg = hdr?.desiredMaxAverageLuminance ?: -1f
