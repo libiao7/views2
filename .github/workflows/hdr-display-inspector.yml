@@ -1,0 +1,73 @@
+name: HDR Display Inspector APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+    paths:
+      - "hdr-display-inspector/**"
+      - ".github/workflows/hdr-display-inspector.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build debug APK
+        run: gradle --no-daemon -p hdr-display-inspector assembleDebug
+
+      - name: Prepare APK
+        id: apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk_path="hdr-display-inspector/app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$apk_path"
+          timestamp="$(TZ=Asia/Taipei date '+%Y年%-m月%-d日%H点%M分')"
+          tag_timestamp="$(TZ=Asia/Taipei date '+%Y%m%d-%H%M')"
+          short_sha="${GITHUB_SHA:0:7}"
+          filename="HDR-Display-Inspector-debug-${timestamp}-${short_sha}.apk"
+          output_path="hdr-display-inspector/app/build/outputs/apk/debug/${filename}"
+          mv "$apk_path" "$output_path"
+          tag="hdr-inspector-${tag_timestamp}-${short_sha}-run-${GITHUB_RUN_ID}"
+          echo "path=$output_path" >> "$GITHUB_OUTPUT"
+          echo "filename=$filename" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hdr-display-inspector-apk
+          path: ${{ steps.apk.outputs.path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.actor == 'libiao7')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.apk.outputs.tag }}
+          name: HDR Display Inspector - ${{ steps.apk.outputs.filename }}
+          body: |
+            HDR Display Inspector debug APK.
+            Built from commit: ${{ github.sha }}
+          files: ${{ steps.apk.outputs.path }}
+          fail_on_unmatched_files: true
+          make_latest: false
