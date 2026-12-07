@@ -5,7 +5,7 @@ import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
-import android.view.View
+import android.view.Display
 import android.widget.TextView
 import java.util.Locale
 
@@ -39,7 +39,7 @@ class HdrDisplayMonitorView @JvmOverloads constructor(
         setBackgroundColor(Color.argb(190, 0, 0, 0))
         elevation = dp(8).toFloat()
         includeFontPadding = true
-        text = "HDR Display Inspector\\n等待显示设备信息…"
+        text = "HDR Display Inspector\n等待显示设备信息…"
         isClickable = false
         isFocusable = false
     }
@@ -89,10 +89,10 @@ class HdrDisplayMonitorView @JvmOverloads constructor(
     }
 
     private fun hdrTypeName(type: Int): String = when (type) {
-        1 -> "HDR10"
-        2 -> "HDR10+"
-        3 -> "Dolby Vision"
-        4 -> "HLG"
+        Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION -> "Dolby Vision"
+        Display.HdrCapabilities.HDR_TYPE_HDR10 -> "HDR10"
+        Display.HdrCapabilities.HDR_TYPE_HLG -> "HLG"
+        Display.HdrCapabilities.HDR_TYPE_HDR10_PLUS -> "HDR10+"
         else -> "Unknown($type)"
     }
 
