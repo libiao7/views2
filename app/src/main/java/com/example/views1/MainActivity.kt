@@ -407,6 +407,7 @@ class MainActivity : AppCompatActivity() {
                 listOf(
                     MediaItem.SubtitleConfiguration.Builder(subURL.toUri())
                         .setMimeType(mimeType)
+                        .setLanguage(mimeType.substringAfterLast('-'))
                         .setSelectionFlags(androidx.media3.common.C.SELECTION_FLAG_DEFAULT)
                         .build()
                 )
