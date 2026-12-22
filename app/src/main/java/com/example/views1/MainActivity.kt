@@ -393,9 +393,14 @@ class MainActivity : AppCompatActivity() {
         val mediaItemBuilder = MediaItem.Builder().setUri(uri)
 
         if (subURL != null) {
-            val mimeType = when {
-                subURL.endsWith(".srt", ignoreCase = true) -> "application/x-subrip"
-                subURL.endsWith(".ass", ignoreCase = true) -> "text/x-ssa"
+            // 从 URL 路径中的文件名识别扩展名，避免查询参数导致匹配失败。
+            val extension = subURL.toUri().lastPathSegment
+                ?.substringAfterLast('.', "")
+                ?.lowercase()
+
+            val mimeType = when (extension) {
+                "srt" -> "application/x-subrip"
+                "ass", "ssa" -> "text/x-ssa"
                 else -> "text/plain"
             }
             mediaItemBuilder.setSubtitleConfigurations(
